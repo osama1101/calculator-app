@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Network Calculator</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+        .calculator { 
+            max-width: 400px; 
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .display {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        button {
+            padding: 20px;
+            font-size: 20px;
+            border: none;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #e0e0e0;
+        }
+        button:active {
+            background-color: #d0d0d0;
+        }
+        .equals {
+            background-color: #4CAF50;
+            color: white;
+            grid-column: span 3;
+        }
+        .equals:hover {
+            background-color: #45a049;
+        }
+        .clear {
+            background-color: #f44336;
+            color: white;
+        }
+        .clear:hover {
+            background-color: #da190b;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 30px;
+        }
+        .error {
+            color: #f44336;
+        }
+        .success {
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>Network Calculator</h1>
+        <input type="text" id="expression" class="display" placeholder="Enter expression" autofocus>
+        <div class="buttons">
+            <button onclick="addToExpression('7')">7</button>
+            <button onclick="addToExpression('8')">8</button>
+            <button onclick="addToExpression('9')">9</button>
+            <button onclick="addToExpression('/')">/</button>
+            
+            <button onclick="addToExpression('4')">4</button>
+            <button onclick="addToExpression('5')">5</button>
+            <button onclick="addToExpression('6')">6</button>
+            <button onclick="addToExpression('*')">*</button>
+            
+            <button onclick="addToExpression('1')">1</button>
+            <button onclick="addToExpression('2')">2</button>
+            <button onclick="addToExpression('3')">3</button>
+            <button onclick="addToExpression('-')">-</button>
+            
+            <button onclick="addToExpression('0')">0</button>
+            <button onclick="addToExpression('(')">(</button>
+            <button onclick="addToExpression(')')">)</button>
+            <button onclick="addToExpression('+')">+</button>
+            
+            <button onclick="clearExpression()" class="clear">C</button>
+            <button onclick="calculate()" class="equals">=</button>
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function addToExpression(value) {
+            document.getElementById('expression').value += value;
+        }
+        
+        function clearExpression() {
+            document.getElementById('expression').value = '';
+            document.getElementById('result').textContent = '';
+            document.getElementById('result').className = '';
+        }
+        
+        function calculate() {
+            const expression = document.getElementById('expression').value;
+            const resultDiv = document.getElementById('result');
+            
+            if (!expression) {
+                resultDiv.textContent = 'Please enter an expression';
+                resultDiv.className = 'error';
+                return;
+            }
+            
+            resultDiv.textContent = 'Calculating...';
+            resultDiv.className = '';
+            
+            fetch('/calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ expression: expression })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    resultDiv.textContent = 'Error: ' + data.error;
+                    resultDiv.className = 'error';
+                } else {
+                    resultDiv.textContent = 'Result: ' + data.result;
+                    resultDiv.className = 'success';
+                }
+            })
+            .catch(error => {
+                resultDiv.textContent = 'Connection error: ' + error;
+                resultDiv.className = 'error';
+            });
+        }
+        
+        // Allow Enter key to calculate
+        document.getElementById('expression').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculate();
+            }
+        });
+        
+        // Focus on input field when page loads
+        window.onload = function() {
+            document.getElementById('expression').focus();
+        };
+    </script>
+</body>
+</html>

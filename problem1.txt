@@ -1,0 +1,27 @@
+to run the program, run 'python3 main.py exp"
+where exp can be 
+
+* "1+1"
+* "2*3"
+* "1-1"
+* 2*(4+3)
+
+- support brackets 
+- only *, +, -
+- only integers 
+- order of evaluation without brackets: *,+-
+e.g 2*3+4 => (2*3)+4
+
+- things to learn
+- taking input from the command line
+- parsing strings into trees
+- recursion
+-
+next step (after lexing)
+parsing
+evaluating
+
+--
+How to run the app:
+- run python3 server2.py
+- go to http://10.0.0.194:8080/ from any local device
